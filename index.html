@@ -91,7 +91,7 @@ h1{text-align:center;font-size:31px;margin:24px 0 6px}.version{font-size:13px;co
 <div class="app">
 
 <section id="home">
-<h1>Photo4R</h1><div class="sub">4R 相片排版工具</div><div class="version">Web v1.12.0</div>
+<h1>Photo4R</h1><div class="sub">4R 相片排版工具</div><div class="version">Web v1.13.0</div>
 <div class="homeBtns">
 <a id="btn1" class="homeButton" href="#picker1"><svg viewBox="0 0 40 60" aria-hidden="true"><rect x=".75" y=".75" width="38.5" height="58.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="4.0" y="4.0" width="32.0" height="50.0" rx="1.5" fill="currentColor" opacity=".85"/></svg><span>1 張相</span></a>
 <a id="btn2" class="homeButton" href="#picker2"><svg viewBox="0 0 40 60" aria-hidden="true"><rect x=".75" y=".75" width="38.5" height="58.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="4.0" y="4.0" width="32.0" height="24.0" rx="1.5" fill="currentColor" opacity=".85"/><rect x="4.0" y="30.0" width="32.0" height="24.0" rx="1.5" fill="currentColor" opacity=".85"/></svg><span>2 張相</span></a>
@@ -115,7 +115,7 @@ h1{text-align:center;font-size:31px;margin:24px 0 6px}.version{font-size:13px;co
 <div class="editorWrap"><div id="editor"><div class="safe"></div></div></div>
 <div class="controls compact">
 <div id="editorHint" class="small editorHint"></div>
-<div class="editorBottomActions"><button id="backEditor" class="secondary">‹ 返回</button><button id="saveBtn">儲存</button><button id="previewBtn">預覽</button></div>
+<div class="editorBottomActions"><button id="backEditor" class="secondary">‹ 返回</button><button id="saveBtn" class="secondary">儲存</button><button id="previewBtn" class="secondary">預覽</button><button id="printBtn">列印</button></div>
 </div>
 </section>
 
@@ -482,6 +482,16 @@ async function preview(){
  location.hash="previewPage";
 }
 
+// Print straight away with the browser's own print dialog (no share sheet).
+async function printDirect(){
+ if(!photos.some(Boolean)){alert("請先加相");return}
+ const c=await makeCanvas();
+ const img=$("printImage");
+ img.src=c.toDataURL("image/jpeg",.95);
+ try{await img.decode()}catch(_){}
+ if(typeof window.print==="function"){window.print()}else{doPrint()}
+}
+
 async function doPrint(){
  const c=await makeCanvas();
  const blob=await new Promise(resolve=>c.toBlob(resolve,"image/jpeg",.95));
@@ -543,12 +553,13 @@ $("backEditor").onclick=()=>location.hash="home";
 $("previewBtn").onclick=preview;
 $("saveBtn").onclick=()=>saveImage();
 $("backPreview").onclick=()=>location.hash="editorPage";
-$("previewPrintBtn").onclick=doPrint;
+$("previewPrintBtn").onclick=printDirect;
+$("printBtn").onclick=printDirect;
 $("doPrintBtn").onclick=doPrint;
 $("backPrint").onclick=()=>location.hash="editorPage";
 
 // Auto-update: home-screen web apps keep an old cached copy, so check for a newer version.
-const APP_VERSION="1.12.0";
+const APP_VERSION="1.13.0";
 let lastUpdateCheck=0;
 async function checkForUpdate(){
  if(Date.now()-lastUpdateCheck<30000)return;
