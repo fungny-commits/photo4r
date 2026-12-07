@@ -58,7 +58,7 @@ h1{text-align:center;font-size:31px;margin:24px 0 6px}.version{font-size:13px;co
  #editorPage .top{flex:0 0 auto;margin-bottom:5px}
  #editorPage .editorWrap{flex:1 1 auto;min-height:0;align-items:center}
  #editor{width:min(calc(100vw - 20px),460px);height:auto;aspect-ratio:2/3}
- #editorPage .controls{flex:0 0 auto;padding:6px 7px}
+ #editorPage .controls{flex:0 0 auto;padding:8px 7px;margin-bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
  #editorPage .row{margin:3px 0}
  #editorPage .small{margin-top:4px;font-size:11px}
  button{font-size:14px;padding:7px 8px}
@@ -91,7 +91,7 @@ h1{text-align:center;font-size:31px;margin:24px 0 6px}.version{font-size:13px;co
 <div class="app">
 
 <section id="home">
-<h1>Photo4R</h1><div class="sub">4R 相片排版工具</div><div class="version">Web v1.13.0</div>
+<h1>Photo4R</h1><div class="sub">4R 相片排版工具</div><div class="version">Web v1.13.1</div>
 <div class="homeBtns">
 <a id="btn1" class="homeButton" href="#picker1"><svg viewBox="0 0 40 60" aria-hidden="true"><rect x=".75" y=".75" width="38.5" height="58.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="4.0" y="4.0" width="32.0" height="50.0" rx="1.5" fill="currentColor" opacity=".85"/></svg><span>1 張相</span></a>
 <a id="btn2" class="homeButton" href="#picker2"><svg viewBox="0 0 40 60" aria-hidden="true"><rect x=".75" y=".75" width="38.5" height="58.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="4.0" y="4.0" width="32.0" height="24.0" rx="1.5" fill="currentColor" opacity=".85"/><rect x="4.0" y="30.0" width="32.0" height="24.0" rx="1.5" fill="currentColor" opacity=".85"/></svg><span>2 張相</span></a>
@@ -114,7 +114,6 @@ h1{text-align:center;font-size:31px;margin:24px 0 6px}.version{font-size:13px;co
 <div class="top editorTitleTop"><h2 id="editorTitle">4 張相</h2></div>
 <div class="editorWrap"><div id="editor"><div class="safe"></div></div></div>
 <div class="controls compact">
-<div id="editorHint" class="small editorHint"></div>
 <div class="editorBottomActions"><button id="backEditor" class="secondary">‹ 返回</button><button id="saveBtn" class="secondary">儲存</button><button id="previewBtn" class="secondary">預覽</button><button id="printBtn">列印</button></div>
 </div>
 </section>
@@ -323,6 +322,7 @@ function setupEditorPointerGestures(){
    const i=g?.index;
    g=null;
    if(tapped && Number.isInteger(i))tapSlot(i);
+   else schedulePrintPrep();
   }else if(pointers.size===1 && g && g.mode!=="tap"){
    const st=photoState[g.index];
    const p=[...pointers.values()][0];
@@ -373,6 +373,7 @@ function renderEditor(){
  });
  renderSelection();
  setupEditorPointerGestures();
+ schedulePrintPrep();
 }
 
 function openFilePicker(mode,index){
@@ -482,14 +483,48 @@ async function preview(){
  location.hash="previewPage";
 }
 
-// Print straight away with the browser's own print dialog (no share sheet).
-async function printDirect(){
- if(!photos.some(Boolean)){alert("請先加相");return}
+// The print image is prepared in advance, so the 列印 tap can open printing
+// immediately (iPhone only allows print/share straight from a tap).
+let printPrep=null,printPrepTimer=null,printPrepSeq=0;
+function schedulePrintPrep(){
+ printPrep=null;
+ clearTimeout(printPrepTimer);
+ printPrepTimer=setTimeout(preparePrint,350);
+}
+async function preparePrint(){
+ const seq=++printPrepSeq;
+ if(!photos.some(Boolean))return;
  const c=await makeCanvas();
+ const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.95));
+ if(seq!==printPrepSeq||!blob)return;
+ const url=URL.createObjectURL(blob);
  const img=$("printImage");
- img.src=c.toDataURL("image/jpeg",.95);
+ const old=img.src;
+ img.src=url;
  try{await img.decode()}catch(_){}
- if(typeof window.print==="function"){window.print()}else{doPrint()}
+ if(old&&old.startsWith("blob:"))URL.revokeObjectURL(old);
+ if(seq!==printPrepSeq)return;
+ printPrep={file:new File([blob],"Photo4R-4R.jpg",{type:"image/jpeg"})};
+}
+
+function printDirect(){
+ if(!photos.some(Boolean)){alert("請先加相");return}
+ if(!printPrep){toast("準備緊，請再撳一次");preparePrint();return}
+ const file=printPrep.file;
+ let started=false;
+ const onBefore=()=>{started=true};
+ window.addEventListener("beforeprint",onBefore,{once:true});
+ try{window.print()}catch(_){}
+ // Home-screen apps on iPhone may ignore window.print(): fall back to the share sheet.
+ setTimeout(()=>{
+  window.removeEventListener("beforeprint",onBefore);
+  if(started)return;
+  if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
+   navigator.share({files:[file],title:"Photo4R 4R"}).catch(()=>{});
+  }else{
+   doPrint();
+  }
+ },400);
 }
 
 async function doPrint(){
@@ -559,7 +594,7 @@ $("doPrintBtn").onclick=doPrint;
 $("backPrint").onclick=()=>location.hash="editorPage";
 
 // Auto-update: home-screen web apps keep an old cached copy, so check for a newer version.
-const APP_VERSION="1.13.0";
+const APP_VERSION="1.13.1";
 let lastUpdateCheck=0;
 async function checkForUpdate(){
  if(Date.now()-lastUpdateCheck<30000)return;
