@@ -15,11 +15,12 @@ button.active{background:#007aff;color:#fff}
 button:disabled{opacity:.45}
 a{color:inherit}
 .app{width:100%;max-width:520px;margin:auto;min-height:100dvh;padding:14px 12px 26px}
-h1{text-align:center;font-size:31px;margin:24px 0 6px}.version{font-size:14px;color:#888;margin-top:6px}
+h1{text-align:center;font-size:31px;margin:24px 0 6px}.version{font-size:13px;color:#999;text-align:center;margin:-18px 0 22px}
 .sub{text-align:center;color:#666;margin-bottom:28px}
 .hidden{display:none!important}
 .homeBtns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.homeButton{display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:13px;padding:20px 8px;font-size:19px;background:#111;color:#fff;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.homeButton svg{width:46px;height:69px;display:block}
+.homeButton{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-decoration:none;border-radius:13px;padding:18px 8px 16px;font-size:18px;background:#111;color:#fff;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .top{display:flex;align-items:center;gap:8px;margin-bottom:11px}.top h2{margin:0;flex:1;text-align:center;font-size:20px;white-space:nowrap}
 .pickerBox,.controls{background:#fff;border-radius:16px;padding:12px}
 .pickerBox input{width:100%;font-size:16px}.hint,.small{font-size:12px;color:#777;line-height:1.45;margin-top:8px}
@@ -90,30 +91,22 @@ h1{text-align:center;font-size:31px;margin:24px 0 6px}.version{font-size:14px;co
 <div class="app">
 
 <section id="home">
-<h1>Photo4R</h1><div class="sub">4R 相片排版工具</div><div class="version">Web v1.11.1</div>
+<h1>Photo4R</h1><div class="sub">4R 相片排版工具</div><div class="version">Web v1.12.0</div>
 <div class="homeBtns">
-<a id="btn4" class="homeButton" href="#picker4">4 張相</a>
-<a id="btn6" class="homeButton" href="#picker6">6 張相</a>
+<a id="btn1" class="homeButton" href="#picker1"><svg viewBox="0 0 40 60" aria-hidden="true"><rect x=".75" y=".75" width="38.5" height="58.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="4.0" y="4.0" width="32.0" height="50.0" rx="1.5" fill="currentColor" opacity=".85"/></svg><span>1 張相</span></a>
+<a id="btn2" class="homeButton" href="#picker2"><svg viewBox="0 0 40 60" aria-hidden="true"><rect x=".75" y=".75" width="38.5" height="58.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="4.0" y="4.0" width="32.0" height="24.0" rx="1.5" fill="currentColor" opacity=".85"/><rect x="4.0" y="30.0" width="32.0" height="24.0" rx="1.5" fill="currentColor" opacity=".85"/></svg><span>2 張相</span></a>
+<a id="btn4" class="homeButton" href="#picker4"><svg viewBox="0 0 40 60" aria-hidden="true"><rect x=".75" y=".75" width="38.5" height="58.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="4.0" y="4.0" width="15.0" height="24.0" rx="1.5" fill="currentColor" opacity=".85"/><rect x="21.0" y="4.0" width="15.0" height="24.0" rx="1.5" fill="currentColor" opacity=".85"/><rect x="4.0" y="30.0" width="15.0" height="24.0" rx="1.5" fill="currentColor" opacity=".85"/><rect x="21.0" y="30.0" width="15.0" height="24.0" rx="1.5" fill="currentColor" opacity=".85"/></svg><span>4 張相</span></a>
+<a id="btn6" class="homeButton" href="#picker6"><svg viewBox="0 0 40 60" aria-hidden="true"><rect x=".75" y=".75" width="38.5" height="58.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="4.0" y="4.0" width="15.0" height="15.3" rx="1.5" fill="currentColor" opacity=".85"/><rect x="21.0" y="4.0" width="15.0" height="15.3" rx="1.5" fill="currentColor" opacity=".85"/><rect x="4.0" y="21.3" width="15.0" height="15.3" rx="1.5" fill="currentColor" opacity=".85"/><rect x="21.0" y="21.3" width="15.0" height="15.3" rx="1.5" fill="currentColor" opacity=".85"/><rect x="4.0" y="38.7" width="15.0" height="15.3" rx="1.5" fill="currentColor" opacity=".85"/><rect x="21.0" y="38.7" width="15.0" height="15.3" rx="1.5" fill="currentColor" opacity=".85"/></svg><span>6 張相</span></a>
 </div>
 </section>
 
-<section id="picker4" class="hidden">
-<div class="top"><a class="backLink secondary" href="#home">‹ 返回</a><h2>選擇 4 張相片</h2><div style="width:40px"></div></div>
+<section id="picker" class="hidden">
+<div class="top"><a class="backLink secondary" href="#home">‹ 返回</a><h2 id="pickerTitle">選擇相片</h2><div style="width:40px"></div></div>
 <div class="pickerBox">
-<input id="fileInput4" type="file" accept="image/*" multiple>
+<input id="fileInput" type="file" accept="image/*" multiple>
 <div class="hint">可以一次選多張；亦可以分幾次選，新相片會自動補入空位。</div>
-<div id="selectedCount4" class="count">已選 0 / 4</div><div id="thumbs4" class="grid"></div>
-<a id="finish4" class="doneBtn disabled" href="#editorPage">完成</a>
-</div>
-</section>
-
-<section id="picker6" class="hidden">
-<div class="top"><a class="backLink secondary" href="#home">‹ 返回</a><h2>選擇 6 張相片</h2><div style="width:40px"></div></div>
-<div class="pickerBox">
-<input id="fileInput6" type="file" accept="image/*" multiple>
-<div class="hint">可以一次選多張；亦可以分幾次選，新相片會自動補入空位。</div>
-<div id="selectedCount6" class="count">已選 0 / 6</div><div id="thumbs6" class="grid"></div>
-<a id="finish6" class="doneBtn disabled" href="#editorPage">完成</a>
+<div id="selectedCount" class="count">已選 0</div><div id="thumbs" class="grid"></div>
+<a id="finish" class="doneBtn disabled" href="#editorPage">完成</a>
 </div>
 </section>
 
@@ -152,20 +145,23 @@ function show(id){
  window.scrollTo(0,0);
 }
 
+// Grid for each layout: 1 = full page, 2 = top/bottom, 4 = 2×2, 6 = 2×3.
+function layoutGrid(n){return {cols:n<=2?1:2,rows:{1:1,2:2,4:2,6:3}[n]||2}}
+
 function newState(){return {scale:1,tx:0,ty:0}}
 function resetState(){photoState=Array.from({length:count},()=>newState())}
 
 function updatePicker(n){
  const total=photos.filter(Boolean).length;
- $("selectedCount"+n).textContent=`已選 ${total} / ${n}`;
- $("finish"+n).classList.toggle("disabled",total===0);
- $("thumbs"+n).innerHTML="";
+ $("selectedCount").textContent=`已選 ${total} / ${n}`;
+ $("finish").classList.toggle("disabled",total===0);
+ $("thumbs").innerHTML="";
  photos.forEach((src,i)=>{
   if(!src)return;
   const w=document.createElement("div");w.className="thumb";
   const im=document.createElement("img");im.src=src;
   const no=document.createElement("div");no.className="num";no.textContent=i+1;
-  w.append(im,no);$("thumbs"+n).append(w);
+  w.append(im,no);$("thumbs").append(w);
  });
 }
 
@@ -174,7 +170,8 @@ function start(n){
  photos=Array(n).fill(null);
  selected=-1;
  resetState();
- $("fileInput"+n).value="";
+ $("fileInput").value="";
+ $("pickerTitle").textContent=`選擇 ${n} 張相片`;
  updatePicker(n);
 }
 
@@ -197,8 +194,8 @@ function finishPick(){
 
 function route(){
  const h=location.hash.replace("#","");
- if(h==="picker4"){start(4);show("picker4");return}
- if(h==="picker6"){start(6);show("picker6");return}
+ const pm=h.match(/^picker([1246])$/);
+ if(pm){start(Number(pm[1]));show("picker");return}
  if(h==="editorPage" && photos.length){show("editorPage");renderEditor();return}
  if(h==="previewPage"){show("previewPage");return}
  if(h==="printPage"){show("printPage");return}
@@ -349,16 +346,16 @@ function renderEditor(){
  ed.querySelectorAll(".slot").forEach(x=>x.remove());
  $("editorTitle").textContent=`${count} 張相`;
 
- const rows=count===4?2:3;
+ const {cols,rows}=layoutGrid(count);
  const ML=2, MR=2, MT=1.333333, MB=3.277778;
  const aw=100-ML-MR, ah=100-MT-MB;
  photos.forEach((src,i)=>{
   const slot=document.createElement("div");
   slot.className="slot"+(!src?" empty":"");
   slot.dataset.index=i;
-  slot.style.left=(ML+(i%2)*(aw/2))+"%";
-  slot.style.top=(MT+Math.floor(i/2)*(ah/rows))+"%";
-  slot.style.width=(aw/2)+"%";
+  slot.style.left=(ML+(i%cols)*(aw/cols))+"%";
+  slot.style.top=(MT+Math.floor(i/cols)*(ah/rows))+"%";
+  slot.style.width=(aw/cols)+"%";
   slot.style.height=(ah/rows)+"%";
 
   if(src){
@@ -444,14 +441,14 @@ async function makeCanvas(){
  // Same geometry as the editor: L/R = 2mm, T = 2mm, B = 5mm at 300dpi.
  const ML=24,MR=24,MT=24,MB=59;
  const areaX=ML,areaY=MT,areaW=1200-ML-MR,areaH=1800-MT-MB;
- const rows=count===4?2:3;
- const slotW=areaW/2,slotH=areaH/rows;
+ const {cols,rows}=layoutGrid(count);
+ const slotW=areaW/cols,slotH=areaH/rows;
  const imgs=await Promise.all(photos.map(loadImage));
 
  imgs.forEach((im,i)=>{
   if(!im)return;
-  const x=areaX+(i%2)*slotW;
-  const y=areaY+Math.floor(i/2)*slotH;
+  const x=areaX+(i%cols)*slotW;
+  const y=areaY+Math.floor(i/cols)*slotH;
   const base=Math.max(slotW/im.width,slotH/im.height);
   const st=photoState[i]||newState();
   const nw=im.width*base*st.scale;
@@ -539,10 +536,8 @@ function toast(msg){
  toastTimer=setTimeout(()=>t.classList.remove("show"),1000);
 }
 
-$("fileInput4").addEventListener("change",e=>{count=4;addFiles(e.target.files);e.target.value=""});
-$("fileInput6").addEventListener("change",e=>{count=6;addFiles(e.target.files);e.target.value=""});
-$("finish4").addEventListener("click",e=>{if(!finishPick())e.preventDefault()});
-$("finish6").addEventListener("click",e=>{if(!finishPick())e.preventDefault()});
+$("fileInput").addEventListener("change",e=>{addFiles(e.target.files);e.target.value=""});
+$("finish").addEventListener("click",e=>{if(!finishPick())e.preventDefault()});
 
 $("backEditor").onclick=()=>location.hash="home";
 $("previewBtn").onclick=preview;
@@ -553,7 +548,7 @@ $("doPrintBtn").onclick=doPrint;
 $("backPrint").onclick=()=>location.hash="editorPage";
 
 // Auto-update: home-screen web apps keep an old cached copy, so check for a newer version.
-const APP_VERSION="1.11.1";
+const APP_VERSION="1.12.0";
 let lastUpdateCheck=0;
 async function checkForUpdate(){
  if(Date.now()-lastUpdateCheck<30000)return;
