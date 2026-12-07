@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#f5f5f7">
+<title>Photo4R</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;min-height:100%;background:#f5f5f7;color:#111;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif}
+body{overflow-x:hidden}
+button{border:0;border-radius:13px;padding:10px 13px;font-size:16px;background:#111;color:#fff;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button.secondary{background:#e5e5ea;color:#111}
+button.active{background:#007aff;color:#fff}
+button:disabled{opacity:.45}
+a{color:inherit}
+.app{width:100%;max-width:520px;margin:auto;min-height:100dvh;padding:14px 12px 26px}
+h1{text-align:center;font-size:31px;margin:24px 0 6px}.version{font-size:14px;color:#888;margin-top:6px}
+.sub{text-align:center;color:#666;margin-bottom:28px}
+.hidden{display:none!important}
+.homeBtns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.homeButton{display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:13px;padding:20px 8px;font-size:19px;background:#111;color:#fff;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:11px}.top h2{margin:0;flex:1;text-align:center;font-size:20px;white-space:nowrap}
+.pickerBox,.controls{background:#fff;border-radius:16px;padding:12px}
+.pickerBox input{width:100%;font-size:16px}.hint,.small{font-size:12px;color:#777;line-height:1.45;margin-top:8px}
+.count{font-size:16px;font-weight:600;margin:12px 0 7px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.thumb{position:relative}.thumb img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.thumb .num{position:absolute;left:5px;top:5px;width:23px;height:23px;border-radius:50%;background:#007aff;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.doneBtn{display:block;text-align:center;text-decoration:none;width:100%;margin-top:13px;padding:10px 13px;border-radius:13px;background:#111;color:#fff}
+.doneBtn.disabled{pointer-events:none;opacity:.45}.backLink{display:inline-flex;align-items:center;text-decoration:none;padding:9px 10px;border-radius:12px;touch-action:manipulation}
+.editorTitleTop{justify-content:center}
+.editorBottomActions{width:min(calc(100vw - 24px),420px);display:flex;gap:10px;margin:8px auto 0}
+.editorBottomActions{width:100%;display:flex;gap:6px;margin:6px 0 0}
+.editorBottomActions button{flex:1;min-width:0;padding-left:4px;padding-right:4px}
+.editorWrap{width:100%;display:flex;justify-content:center}
+#editor{position:relative;width:min(calc(100vw - 24px),420px);aspect-ratio:2/3;background:#fff;box-shadow:0 4px 18px #0002;overflow:hidden;touch-action:none}
+.safe{position:absolute;left:2%;right:2%;top:1.3333%;bottom:3.2778%;border:2px dashed #f90;pointer-events:none;z-index:50}
+.slot{position:absolute;overflow:hidden;background:#eee;border:1px solid #fff;touch-action:none;user-select:none}
+.slot.selected{outline:3px solid #007aff;outline-offset:-3px;z-index:30}
+.slot.empty:after{content:"+";position:absolute;inset:0;display:grid;place-items:center;font-size:36px;color:#999;pointer-events:none}
+.photo{position:absolute;left:50%;top:50%;width:auto;height:auto;max-width:none;max-height:none;user-select:none;-webkit-user-drag:none;pointer-events:none;transform-origin:center center;will-change:transform}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}.row button{flex:1;min-width:55px}
+.previewImg{display:block;width:min(calc(100vw - 40px),360px);height:auto;aspect-ratio:2/3;object-fit:contain;background:#fff;box-shadow:0 4px 18px #0002;margin:0 auto}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#111;color:#fff;padding:9px 16px;border-radius:20px;opacity:0;transition:.2s;pointer-events:none;z-index:100}
+.toast.show{opacity:1}
+#printPage .printImg{display:block;width:min(calc(100vw - 24px),420px);height:auto;aspect-ratio:2/3;max-width:100%;margin:0 auto;object-fit:contain}
+#fileActionInput{position:fixed;left:-9999px;width:1px;height:1px;opacity:0}
+
+@media(max-width:520px){
+ body{overflow:hidden}
+ .app{height:100dvh;min-height:0;padding:6px 9px 8px;display:flex;flex-direction:column}
+ #editorPage{height:100%;display:flex;flex-direction:column}
+ #editorPage .top{flex:0 0 auto;margin-bottom:5px}
+ #editorPage .editorWrap{flex:1 1 auto;min-height:0;align-items:center}
+ #editor{width:min(calc(100vw - 20px),460px);height:auto;aspect-ratio:2/3}
+ #editorPage .controls{flex:0 0 auto;padding:6px 7px}
+ #editorPage .row{margin:3px 0}
+ #editorPage .small{margin-top:4px;font-size:11px}
+ button{font-size:14px;padding:7px 8px}
+}
+@media(min-width:521px){
+ #editor{width:min(calc(100vw - 24px),420px)}
+}
+@page{size:auto;margin:0}
+@media print{
+ html,body{background:#fff!important;margin:0!important;padding:0!important;width:100%!important;height:100%!important}
+ body>.app{display:block!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important}
+ .app>section{display:none!important}
+ #printPage{display:block!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important}
+ #printPage .top,#printPage .controls{display:none!important}
+ #printPage .editorWrap{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;height:100%!important;margin:0!important;padding:0!important;
+  overflow:hidden!important;
+ }
+ #printPage .printImg{
+  display:block!important;width:100%!important;height:auto!important;
+  max-width:100%!important;max-height:100%!important;
+  aspect-ratio:2/3!important;object-fit:contain!important;
+  margin:0!important;padding:0!important;
+ }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section id="home">
+<h1>Photo4R</h1><div class="sub">4R 相片排版工具</div><div class="version">Web v1.10.25</div>
+<div class="homeBtns">
+<a id="btn4" class="homeButton" href="#picker4">4 張相</a>
+<a id="btn6" class="homeButton" href="#picker6">6 張相</a>
+</div>
+</section>
+
+<section id="picker4" class="hidden">
+<div class="top"><a class="backLink secondary" href="#home">‹ 返回</a><h2>選擇 4 張相片</h2><div style="width:40px"></div></div>
+<div class="pickerBox">
+<input id="fileInput4" type="file" accept="image/*" multiple>
+<div class="hint">可以一次選多張；亦可以分幾次選，新相片會自動補入空位。</div>
+<div id="selectedCount4" class="count">已選 0 / 4</div><div id="thumbs4" class="grid"></div>
+<a id="finish4" class="doneBtn disabled" href="#editorPage">完成</a>
+</div>
+</section>
+
+<section id="picker6" class="hidden">
+<div class="top"><a class="backLink secondary" href="#home">‹ 返回</a><h2>選擇 6 張相片</h2><div style="width:40px"></div></div>
+<div class="pickerBox">
+<input id="fileInput6" type="file" accept="image/*" multiple>
+<div class="hint">可以一次選多張；亦可以分幾次選，新相片會自動補入空位。</div>
+<div id="selectedCount6" class="count">已選 0 / 6</div><div id="thumbs6" class="grid"></div>
+<a id="finish6" class="doneBtn disabled" href="#editorPage">完成</a>
+</div>
+</section>
+
+<section id="editorPage" class="hidden">
+<div class="top editorTitleTop"><h2 id="editorTitle">4 張相</h2></div>
+<div class="editorWrap"><div id="editor"><div class="safe"></div></div></div>
+<div class="controls compact">
+<div class="row" id="brightness">
+<button data-b="0" class="active">原圖</button><button data-b="5">5%</button><button data-b="10">10%</button><button data-b="15">15%</button><button data-b="20">20%</button>
+</div>
+<div class="row"><button id="addBtn" class="secondary">＋ 加相</button><button id="replaceBtn" class="secondary">↻ 更換</button><button id="deleteBtn" class="secondary">× 刪除</button><button id="swapBtn" class="secondary">⇄ 交換</button></div>
+<div class="editorBottomActions"><button id="backEditor" class="secondary">‹ 返回</button><button id="saveBtn">儲存</button><button id="previewBtn">預覽</button></div>
+</div>
+</section>
+
+<section id="previewPage" class="hidden">
+<div class="top"><button id="backPreview" class="secondary">‹ 返回</button><h2>預覽</h2><button id="previewPrintBtn">列印</button></div>
+<div class="editorWrap"><img id="previewImage" class="previewImg" alt="4R 預覽"></div>
+</section>
+
+<section id="printPage" class="hidden">
+<div class="top"><button id="backPrint" class="secondary">‹ 返回</button><h2>列印</h2><div style="width:45px"></div></div>
+<div class="editorWrap"><img id="printImage" class="printImg" alt="4R 列印"></div>
+<div class="controls" style="margin-top:12px"><button id="doPrintBtn" style="width:100%">開始列印</button></div>
+</section>
+
+</div>
+<div id="toast" class="toast">已儲存</div>
+<input id="fileActionInput" type="file" accept="image/*">
+
+<script>
+let count=4,photos=[],selected=-1,swapFirst=-1,brightness=0,photoState=[];
+let activePointers=new Map(),gesture=null,fileAction=null;
+
+const $=id=>document.getElementById(id);
+
+function show(id){
+ document.querySelectorAll("section").forEach(x=>x.classList.add("hidden"));
+ const el=$(id);if(el)el.classList.remove("hidden");
+ window.scrollTo(0,0);
+}
+
+function newState(){return {scale:1,tx:0,ty:0}}
+
+function resetState(){
+ photoState=Array.from({length:count},()=>newState());
+}
+
+function updatePicker(n){
+ const total=photos.filter(Boolean).length;
+ $("selectedCount"+n).textContent=`已選 ${total} / ${n}`;
+ const done=$("finish"+n);
+ done.classList.toggle("disabled",total===0);
+ $("thumbs"+n).innerHTML="";
+ photos.forEach((src,i)=>{
+  if(!src)return;
+  const w=document.createElement("div");w.className="thumb";
+  const im=document.createElement("img");im.src=src;
+  const no=document.createElement("div");no.className="num";no.textContent=i+1;
+  w.append(im,no);$("thumbs"+n).append(w);
+ });
+}
+
+function start(n){
+ count=n;
+ photos=Array(n).fill(null);
+ selected=-1;swapFirst=-1;brightness=0;
+ resetState();
+ $("fileInput"+n).value="";
+ updatePicker(n);
+ setBrightnessButton();
+}
+
+function addFiles(files){
+ for(const f of [...files]){
+  if(!f.type.startsWith("image/"))continue;
+  const i=photos.findIndex(x=>!x);
+  if(i<0)break;
+  photos[i]=URL.createObjectURL(f);
+ }
+ updatePicker(count);
+}
+
+function finishPick(){
+ if(!photos.some(Boolean)){alert("請先選擇相片");return false}
+ renderEditor();
+ return true;
+}
+
+function route(){
+ const h=location.hash.replace("#","");
+ if(h==="picker4"){start(4);show("picker4");return}
+ if(h==="picker6"){start(6);show("picker6");return}
+ if(h==="editorPage" && photos.some(Boolean)){show("editorPage");renderEditor();return}
+ if(h==="previewPage"){show("previewPage");return}
+ if(h==="printPage"){show("printPage");return}
+ show("home");
+}
+window.addEventListener("hashchange",route);
+
+function setBrightnessButton(){
+ document.querySelectorAll("#brightness button").forEach(b=>{
+  b.classList.toggle("active",Number(b.dataset.b)===brightness);
+ });
+}
+
+function applyTransform(im,i){
+ const st=photoState[i]||newState();
+ const slot=im.parentElement;
+ const w=slot?.clientWidth||1, h=slot?.clientHeight||1;
+ // Natural image size, scaled from the slot's initial aspect-fill scale.
+ const nw=im.naturalWidth||1, nh=im.naturalHeight||1;
+ const base=Math.max(w/nw,h/nh);
+ im.style.width=(nw*base)+"px";
+ im.style.height=(nh*base)+"px";
+ im.style.transform=`translate(calc(-50% + ${st.tx*w}px),calc(-50% + ${st.ty*h}px)) scale(${st.scale})`;
+ im.style.filter=`brightness(${1+brightness/100})`;
+}
+
+function renderSelection(){
+ document.querySelectorAll(".slot").forEach((s,i)=>s.classList.toggle("selected",i===selected));
+}
+
+function selectSlot(i){
+ if(swapFirst>=0){
+  if(swapFirst!==i){
+   [photos[swapFirst],photos[i]]=[photos[i],photos[swapFirst]];
+   [photoState[swapFirst],photoState[i]]=[photoState[i],photoState[swapFirst]];
+  }
+  selected=i;swapFirst=-1;renderEditor();return;
+ }
+ selected=i;renderSelection();
+}
+
+function distance(a,b){
+ return Math.hypot(a.x-b.x,a.y-b.y);
+}
+
+function beginGesture(slot,i,e){
+ selected=i;
+ activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ const pts=[...activePointers.values()];
+ const st=photoState[i]||newState();
+
+ if(pts.length===1){
+  gesture={
+   mode:"drag",
+   moved:false,
+   startX:e.clientX,startY:e.clientY,
+   baseTX:st.tx,baseTY:st.ty
+  };
+ }else if(pts.length===2){
+  gesture={
+   mode:"pinch",
+   moved:true,
+   startDist:distance(pts[0],pts[1]),
+   baseScale:st.scale
+  };
+ }
+ renderSelection();
+}
+
+function moveGesture(i){
+ const st=photoState[i]||newState();
+ const pts=[...activePointers.values()];
+
+ if(pts.length>=2 && gesture && gesture.mode==="pinch"){
+  const d=distance(pts[0],pts[1]);
+  const ratio=d/(gesture.startDist||d||1);
+  st.scale=Math.max(1,Math.min(4,gesture.baseScale*ratio));
+  return true;
+ }
+
+ if(pts.length===1 && gesture && gesture.mode==="drag"){
+  const p=pts[0];
+  const slot=document.querySelector(`.slot[data-index="${i}"]`);
+  if(!slot)return false;
+  const w=slot.clientWidth||1,h=slot.clientHeight||1;
+  const dx=(p.x-gesture.startX)/w;
+  const dy=(p.y-gesture.startY)/h;
+  st.tx=gesture.baseTX+dx;
+  st.ty=gesture.baseTY+dy;
+  if(Math.abs(p.x-gesture.startX)>4||Math.abs(p.y-gesture.startY)>4)gesture.moved=true;
+  return true;
+ }
+ return false;
+}
+
+function endGesture(i,e){
+ activePointers.delete(e.pointerId);
+ const pts=[...activePointers.values()];
+ if(pts.length===0){
+  const moved=gesture?.moved;
+  gesture=null;
+  if(!moved)selectSlot(i);
+ }else if(pts.length===1){
+  const p=pts[0],st=photoState[i]||newState();
+  gesture={
+   mode:"drag",
+   moved:true,
+   startX:p.x,startY:p.y,
+   baseTX:st.tx,baseTY:st.ty
+  };
+ }
+}
+
+function setupEditorGestures(){
+ const ed=$("editor");
+ if(ed._photo4rGesturesReady)return;
+ ed._photo4rGesturesReady=true;
+
+ let g=null;
+
+ const distance=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+
+ ed.addEventListener("touchstart",e=>{
+  const t=e.touches[0];
+  if(!t)return;
+
+  const slot=t.target.closest?.(".slot");
+  if(!slot || slot.classList.contains("empty"))return;
+
+  e.preventDefault();
+
+  const i=Number(slot.dataset.index);
+  selected=i;
+  const st=photoState[i]||newState();
+
+  if(e.touches.length>=2){
+   const a=e.touches[0],b=e.touches[1];
+   g={
+    index:i,
+    mode:"pinch",
+    moved:true,
+    startDist:Math.max(1,distance(a,b)),
+    baseScale:st.scale
+   };
+  }else{
+   g={
+    index:i,
+    mode:"drag",
+    moved:false,
+    startX:t.clientX,
+    startY:t.clientY,
+    baseTX:st.tx,
+    baseTY:st.ty
+   };
+  }
+
+  renderSelection();
+ },{passive:false});
+
+ ed.addEventListener("touchmove",e=>{
+  if(!g)return;
+  e.preventDefault();
+
+  const i=g.index;
+  const st=photoState[i]||newState();
+  const im=ed.querySelector('.photo[data-index="'+i+'"]');
+  if(!im)return;
+
+  if(e.touches.length>=2){
+   const a=e.touches[0],b=e.touches[1];
+
+   if(g.mode!=="pinch"){
+    g.mode="pinch";
+    g.moved=true;
+    g.startDist=Math.max(1,distance(a,b));
+    g.baseScale=st.scale;
+   }
+
+   const ratio=distance(a,b)/Math.max(1,g.startDist);
+   st.scale=Math.max(0.2,Math.min(4,g.baseScale*ratio));
+   applyTransform(im,i);
+   return;
+  }
+
+  if(e.touches.length===1 && g.mode==="drag"){
+   const t=e.touches[0];
+   const slot=im.parentElement;
+   const w=slot.clientWidth||1;
+   const h=slot.clientHeight||1;
+
+   st.tx=g.baseTX+(t.clientX-g.startX)/w;
+   st.ty=g.baseTY+(t.clientY-g.startY)/h;
+
+   if(Math.abs(t.clientX-g.startX)>4 || Math.abs(t.clientY-g.startY)>4){
+    g.moved=true;
+   }
+
+   applyTransform(im,i);
+  }
+ },{passive:false});
+
+ ed.addEventListener("touchend",e=>{
+  if(!g)return;
+  e.preventDefault();
+
+  if(e.touches.length===0){
+   const moved=g.moved;
+   const i=g.index;
+   g=null;
+   if(!moved)selectSlot(i);
+   return;
+  }
+
+  if(e.touches.length===1){
+   const t=e.touches[0];
+   const st=photoState[g.index]||newState();
+
+   g={
+    index:g.index,
+    mode:"drag",
+    moved:true,
+    startX:t.clientX,
+    startY:t.clientY,
+    baseTX:st.tx,
+    baseTY:st.ty
+   };
+  }
+ },{passive:false});
+
+ ed.addEventListener("touchcancel",()=>{
+  g=null;
+ },{passive:false});
+}
+
+
+function setupEditorPointerGestures(){
+ const ed=$("editor");
+ if(ed._pointerGesturesReady)return;
+ ed._pointerGesturesReady=true;
+
+ const pointers=new Map();
+ let g=null;
+
+ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+
+ ed.addEventListener("pointerdown",e=>{
+  if(e.pointerType==="mouse" && e.button!==0)return;
+
+  const slot=e.target.closest?.(".slot");
+  if(!slot)return;
+
+  e.preventDefault();
+
+  const i=Number(slot.dataset.index);
+  if(pointers.size===0){
+   if(slot.classList.contains("empty"))return;
+   selected=i;
+  }else if(selected<0 || !photos[selected]){
+   return;
+  }
+
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+
+  const idx=selected;
+  const st=photoState[idx]||newState();
+
+  if(pointers.size===1){
+   g={
+    mode:"drag",index:idx,moved:false,
+    startX:e.clientX,startY:e.clientY,
+    baseTX:st.tx,baseTY:st.ty
+   };
+  }else if(pointers.size===2){
+   const pts=[...pointers.values()];
+   g={
+    mode:"pinch",index:idx,moved:true,
+    startDist:Math.max(1,dist(pts[0],pts[1])),
+    baseScale:st.scale
+   };
+  }
+
+  renderSelection();
+ },{passive:false});
+
+ ed.addEventListener("pointermove",e=>{
+  if(!pointers.has(e.pointerId) || !g)return;
+  e.preventDefault();
+
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+
+  const i=g.index;
+  const im=ed.querySelector('.photo[data-index="'+i+'"]');
+  if(!im)return;
+  const st=photoState[i]||newState();
+
+  if(pointers.size>=2){
+   if(g.mode!=="pinch"){
+    const pts=[...pointers.values()];
+    g={
+     mode:"pinch",index:i,moved:true,
+     startDist:Math.max(1,dist(pts[0],pts[1])),
+     baseScale:st.scale
+    };
+   }
+
+   const pts=[...pointers.values()].slice(0,2);
+   const ratio=dist(pts[0],pts[1])/Math.max(1,g.startDist);
+   st.scale=Math.max(0.2,Math.min(4,g.baseScale*ratio));
+   applyTransform(im,i);
+   return;
+  }
+
+  if(pointers.size===1 && g.mode==="drag"){
+   const slot=im.parentElement;
+   const w=slot.clientWidth||1,h=slot.clientHeight||1;
+   const p=[...pointers.values()][0];
+
+   st.tx=g.baseTX+(p.x-g.startX)/w;
+   st.ty=g.baseTY+(p.y-g.startY)/h;
+
+   if(Math.abs(p.x-g.startX)>4||Math.abs(p.y-g.startY)>4)g.moved=true;
+   applyTransform(im,i);
+  }
+ },{passive:false});
+
+ const finish=e=>{
+  if(!pointers.has(e.pointerId))return;
+  e.preventDefault();
+  pointers.delete(e.pointerId);
+
+  if(pointers.size===0){
+   const moved=g?.moved;
+   const i=g?.index;
+   g=null;
+   if(!moved && Number.isInteger(i))selectSlot(i);
+  }else if(pointers.size===1 && g){
+   const st=photoState[g.index]||newState();
+   const p=[...pointers.values()][0];
+   g={
+    mode:"drag",index:g.index,moved:true,
+    startX:p.x,startY:p.y,
+    baseTX:st.tx,baseTY:st.ty
+   };
+  }
+ };
+
+ ed.addEventListener("pointerup",finish,{passive:false});
+ ed.addEventListener("pointercancel",finish,{passive:false});
+}
+
+function attachGestures(slot,i,im){
+ // Legacy per-slot handler intentionally disabled in v1.10.19.
+ // Gesture handling is centralized on #editor so two fingers can be tracked together.
+}
+
+function attachGestures(slot,i,im){
+ slot.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  try{slot.setPointerCapture(e.pointerId)}catch(_){}
+  beginGesture(slot,i,e);
+ },{passive:false});
+
+ slot.addEventListener("pointermove",e=>{
+  if(!activePointers.has(e.pointerId))return;
+  e.preventDefault();
+  activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(moveGesture(i))applyTransform(im,i);
+ },{passive:false});
+
+ ["pointerup","pointercancel","lostpointercapture"].forEach(type=>{
+  slot.addEventListener(type,e=>endGesture(i,e),{passive:false});
+ });
+}
+
+function renderEditor(){
+ const ed=$("editor");
+ ed.querySelectorAll(".slot").forEach(x=>x.remove());
+ $("editorTitle").textContent=`${count} 張相`;
+ activePointers.clear();gesture=null;
+
+ const rows=count===4?2:3;
+ photos.forEach((src,i)=>{
+  const slot=document.createElement("div");
+  slot.className="slot"+(!src?" empty":"");
+  slot.dataset.index=i;
+  const ML=2, MR=2, MT=1.333333, MB=3.277778;
+  const aw=100-ML-MR, ah=100-MT-MB;
+  slot.style.left=(ML+(i%2)*(aw/2))+"%";
+  slot.style.top=(MT+Math.floor(i/2)*(ah/rows))+"%";
+  slot.style.width=(aw/2)+"%";
+  slot.style.height=(ah/rows)+"%";
+
+  if(src){
+   const im=document.createElement("img");
+   im.className="photo";
+   im.dataset.index=i;
+   im.src=src;
+   im.onload=()=>applyTransform(im,i);
+   applyTransform(im,i);
+   slot.appendChild(im);
+  }else{
+   slot.addEventListener("click",()=>selectSlot(i));
+  }
+  ed.appendChild(slot);
+ });
+ renderSelection();
+ setupEditorPointerGestures();
+}
+
+function openFilePicker(mode,targetIndex){
+ if(mode==="add"){
+  targetIndex=photos.findIndex(x=>!x);
+  if(targetIndex<0){alert("沒有空白格");return}
+ }else{
+  if(selected<0){alert("請先選擇一格");return}
+  targetIndex=selected;
+ }
+ fileAction={mode,targetIndex};
+ const input=$("fileActionInput");
+ input.value="";
+ input.click();
+}
+
+$("fileActionInput").addEventListener("change",e=>{
+ const f=e.target.files?.[0];
+ const action=fileAction;
+ fileAction=null;
+ e.target.value="";
+ if(!f||!f.type.startsWith("image/")||!action)return;
+ const old=photos[action.targetIndex];
+ if(old && old.startsWith("blob:"))URL.revokeObjectURL(old);
+ photos[action.targetIndex]=URL.createObjectURL(f);
+ photoState[action.targetIndex]=newState();
+ selected=action.targetIndex;
+ swapFirst=-1;
+ renderEditor();
+});
+
+function deletePhoto(){
+ if(selected<0){alert("請先點選一格");return}
+ if(photos[selected]?.startsWith("blob:"))URL.revokeObjectURL(photos[selected]);
+ photos[selected]=null;
+ photoState[selected]=newState();
+ renderEditor();
+}
+
+function swapMode(){
+ if(selected<0){alert("請先點選第一格");return}
+ swapFirst=selected;
+ alert("請再點另一格，就會交換");
+}
+
+function loadImage(src){
+ return new Promise(resolve=>{
+  if(!src){resolve(null);return}
+  const im=new Image();
+  im.onload=()=>resolve(im);
+  im.onerror=()=>resolve(null);
+  im.src=src;
+ });
+}
+
+async function makeCanvas(){
+ const c=document.createElement("canvas");
+ c.width=1200;c.height=1800;
+ const ctx=c.getContext("2d");
+ ctx.fillStyle="white";ctx.fillRect(0,0,1200,1800);
+
+ // Same geometry as the editor:
+ // L/R = 2mm, T = 2mm, B = 5mm at 300dpi.
+ const ML=24,MR=24,MT=24,MB=59;
+ const areaX=ML,areaY=MT,areaW=1200-ML-MR,areaH=1800-MT-MB;
+ const rows=count===4?2:3;
+ const slotW=areaW/2,slotH=areaH/rows;
+ const imgs=await Promise.all(photos.map(loadImage));
+
+ imgs.forEach((im,i)=>{
+  if(!im)return;
+  const x=areaX+(i%2)*slotW;
+  const y=areaY+Math.floor(i/2)*slotH;
+  const base=Math.max(slotW/im.width,slotH/im.height);
+  const st=photoState[i]||newState();
+
+  const nw=im.width*base*st.scale;
+  const nh=im.height*base*st.scale;
+
+  // tx/ty use the same slot-relative coordinate system as editor drag.
+  const ox=(slotW-nw)/2+st.tx*slotW;
+  const oy=(slotH-nh)/2+st.ty*slotH;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x,y,slotW,slotH);
+  ctx.clip();
+  ctx.filter=`brightness(${1+brightness/100})`;
+  ctx.drawImage(im,x+ox,y+oy,nw,nh);
+  ctx.restore();
+ });
+ return c;
+}
+async function preview(){
+ const c=await makeCanvas();
+ const data=c.toDataURL("image/jpeg",.95);
+ const img=$("previewImage");
+
+ // Show the page first, then assign the generated image. This avoids
+ // iPhone Safari occasionally keeping the hidden image layer blank.
+ show("previewPage");
+ await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+
+ img.onload=null;
+ img.onerror=null;
+ img.src=data;
+
+ await new Promise(resolve=>{
+  if(img.complete && img.naturalWidth>0){resolve();return}
+  img.onload=()=>resolve();
+  img.onerror=()=>resolve();
+ });
+
+ location.hash="previewPage";
+}
+
+async function openPrint(){
+ const c=await makeCanvas();
+ const data=c.toDataURL("image/jpeg",.95);
+ const img=$("printImage");
+ img.src="";
+ await new Promise(r=>requestAnimationFrame(r));
+ img.src=data;
+ await new Promise(resolve=>{
+  if(img.complete && img.naturalWidth>0){resolve();return}
+  img.onload=()=>resolve();
+  img.onerror=()=>resolve();
+ });
+ location.hash="printPage";
+}
+
+async function doPrint(){
+ const c=await makeCanvas();
+ const blob=await new Promise(resolve=>c.toBlob(resolve,"image/jpeg",.95));
+ if(!blob){alert("無法建立列印圖片");return}
+ const file=new File([blob],"Photo4R-4R.jpg",{type:"image/jpeg"});
+
+ // Use the native iOS share sheet. With an AirPrint printer available,
+ // the user can choose Print. This is the same proven route as v1.10.23.
+ if(navigator.share && (!navigator.canShare || navigator.canShare({files:[file]}))){
+  try{
+   await navigator.share({
+    files:[file],
+    title:"Photo4R 4R",
+    text:"4R 相片"
+   });
+   return;
+  }catch(e){
+   if(e && e.name==="AbortError") return;
+  }
+ }
+
+ const url=URL.createObjectURL(blob);
+ const w=window.open(url,"_blank");
+ if(!w){
+  const a=document.createElement("a");
+  a.href=url;a.download="Photo4R-4R.jpg";
+  document.body.appendChild(a);a.click();a.remove();
+ }
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+async function saveImage(){
+ const c=await makeCanvas();
+ const blob=await new Promise(resolve=>c.toBlob(resolve,"image/jpeg",.95));
+ if(!blob){alert("無法建立 JPG");return}
+ const file=new File([blob],"Photo4R.jpg",{type:"image/jpeg"});
+
+ if(navigator.share && (!navigator.canShare || navigator.canShare({files:[file]}))){
+  try{
+   await navigator.share({files:[file],title:"Photo4R 4R 相片"});
+   return;
+  }catch(err){
+   if(err && err.name==="AbortError")return;
+  }
+ }
+
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="Photo4R.jpg";
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),3000);
+ toast();
+}
+
+function toast(){
+ const t=$("toast");
+ t.classList.add("show");
+ setTimeout(()=>t.classList.remove("show"),1000);
+}
+
+$("fileInput4").addEventListener("change",e=>{
+ count=4;addFiles(e.target.files);e.target.value="";
+});
+$("fileInput6").addEventListener("change",e=>{
+ count=6;addFiles(e.target.files);e.target.value="";
+});
+
+$("finish4").addEventListener("click",e=>{
+ if(!finishPick())e.preventDefault();
+});
+$("finish6").addEventListener("click",e=>{
+ if(!finishPick())e.preventDefault();
+});
+
+$("backEditor").onclick=()=>location.hash="home";
+$("previewBtn").onclick=preview;
+$("doPrintBtn").onclick=doPrint;
+$("backPreview").onclick=()=>location.hash="editorPage";
+$("previewPrintBtn").onclick=doPrint;
+$("backPrint").onclick=()=>location.hash="editorPage";
+
+
+$("addBtn").onclick=()=>openFilePicker("add");
+$("replaceBtn").onclick=()=>openFilePicker("replace");
+$("deleteBtn").onclick=deletePhoto;
+$("swapBtn").onclick=swapMode;
+$("saveBtn").onclick=()=>saveImage();
+
+document.querySelectorAll("#brightness button").forEach(b=>{
+ b.onclick=()=>{
+  const v=Number(b.dataset.b);
+  brightness=(brightness===v&&v!==0)?0:v;
+  setBrightnessButton();
+  renderEditor();
+ };
+});
+
+route();
+</script>
+</body>
+</html>
