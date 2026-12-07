@@ -90,7 +90,7 @@ h1{text-align:center;font-size:31px;margin:24px 0 6px}.version{font-size:14px;co
 <div class="app">
 
 <section id="home">
-<h1>Photo4R</h1><div class="sub">4R 相片排版工具</div><div class="version">Web v1.11.0</div>
+<h1>Photo4R</h1><div class="sub">4R 相片排版工具</div><div class="version">Web v1.11.1</div>
 <div class="homeBtns">
 <a id="btn4" class="homeButton" href="#picker4">4 張相</a>
 <a id="btn6" class="homeButton" href="#picker6">6 張相</a>
@@ -551,6 +551,27 @@ $("backPreview").onclick=()=>location.hash="editorPage";
 $("previewPrintBtn").onclick=doPrint;
 $("doPrintBtn").onclick=doPrint;
 $("backPrint").onclick=()=>location.hash="editorPage";
+
+// Auto-update: home-screen web apps keep an old cached copy, so check for a newer version.
+const APP_VERSION="1.11.1";
+let lastUpdateCheck=0;
+async function checkForUpdate(){
+ if(Date.now()-lastUpdateCheck<30000)return;
+ lastUpdateCheck=Date.now();
+ try{
+  const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"});
+  if(!r.ok)return;
+  const m=(await r.text()).match(/APP_VERSION="([^"]+)"/);
+  if(!m||m[1]===APP_VERSION)return;
+  // Only reload when nothing is in progress (home page or empty picker).
+  if(photos.some(Boolean))return;
+  const key="photo4r-reloaded-"+m[1];
+  try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,"1")}catch(_){}
+  location.replace(location.pathname+"?v="+encodeURIComponent(m[1]));
+ }catch(_){}
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkForUpdate()});
+checkForUpdate();
 
 route();
 </script>
